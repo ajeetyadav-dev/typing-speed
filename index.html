@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Typing Test Pro</title>
+
+<style>
+body {
+    font-family: Arial;
+    text-align: center;
+    background: #0f172a;
+    color: white;
+}
+
+.container {
+    margin-top: 40px;
+}
+
+textarea {
+    width: 400px;
+    height: 120px;
+    margin-top: 10px;
+    font-size: 16px;
+}
+
+#timer {
+    color: yellow;
+}
+
+button {
+    padding: 10px 20px;
+    margin: 5px;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Typing Speed Test ⌨️</h2>
+
+    <p id="text"></p>
+
+    <h3 id="timer">Time: 60s</h3>
+
+    <textarea id="input" placeholder="Start typing..."></textarea>
+
+    <br><br>
+    <button onclick="submitTest()">Submit</button>
+    <button onclick="restart()">Restart</button>
+
+    <h3 id="result"></h3>
+</div>
+
+<script>
+const texts = [
+"JavaScript is a powerful programming language used for web development",
+"Typing speed tests help improve your productivity and accuracy",
+"Practice daily to become faster and more efficient in coding",
+"Consistency is the key to mastering any programming skill"
+];
+
+let currentText = "";
+let timeLeft = 60;
+let timer = null;
+let startTime = null;
+
+let totalTypedChars = 0;
+let totalCorrect = 0;
+let totalWrong = 0;
+
+const textEl = document.getElementById("text");
+const input = document.getElementById("input");
+const timerEl = document.getElementById("timer");
+const resultEl = document.getElementById("result");
+
+// load random paragraph
+function loadText() {
+    currentText = texts[Math.floor(Math.random() * texts.length)];
+    textEl.innerText = currentText;
+    input.value = "";
+}
+
+// start timer
+function startTimer() {
+    startTime = new Date();
+
+    timer = setInterval(() => {
+        timeLeft--;
+        timerEl.innerText = "Time: " + timeLeft + "s";
+
+        if (timeLeft <= 0) {
+            clearInterval(timer);
+            submitTest();
+        }
+    }, 1000);
+}
+
+// typing logic (BEST LOGIC)
+input.addEventListener("input", () => {
+
+    if (!startTime) {
+        startTimer();
+    }
+
+    let typed = input.value;
+    let index = typed.length - 1;
+
+    if (index >= 0) {
+        if (typed[index] === currentText[index]) {
+            totalCorrect++;
+        } else {
+            totalWrong++;
+        }
+        totalTypedChars++;
+    }
+
+    // paragraph complete → next
+    if (typed.length >= currentText.length) {
+        loadText();
+    }
+});
+
+// submit result
+function submitTest() {
+    clearInterval(timer);
+
+    let timeTaken = 60 - timeLeft;
+    if (timeTaken === 0) timeTaken = 1;
+
+    let words = totalTypedChars / 5; // standard WPM formula
+    let speed = Math.round((words / timeTaken) * 60);
+
+    let accuracy = Math.round(
+        (totalCorrect / (totalCorrect + totalWrong)) * 100
+    );
+
+    resultEl.innerText =
+        "Speed: " + speed + " WPM | Accuracy: " + accuracy +
+        "% | Correct: " + totalCorrect +
+        " | Wrong: " + totalWrong;
+}
+
+// restart test
+function restart() {
+    clearInterval(timer);
+
+    timeLeft = 60;
+    timerEl.innerText = "Time: 60s";
+
+    input.value = "";
+    resultEl.innerText = "";
+
+    startTime = null;
+    timer = null;
+
+    totalTypedChars = 0;
+    totalCorrect = 0;
+    totalWrong = 0;
+
+    loadText();
+}
+
+// initial load
+loadText();
+</script>
+
+</body>
+</html>
